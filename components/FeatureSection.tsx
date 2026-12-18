@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import CourseCard from "./CourseCard";
-import AvatarStack from "./AvatarStack";
 import { CheckCircleIcon } from "./icons";
+import type { CourseCardDTO, PlatformStats } from "@/lib/services/courses";
+import { toCourseCard } from "@/lib/ui/course";
 
 const perks = [
   "Share Your Expertise",
@@ -10,13 +12,20 @@ const perks = [
   "Build a Community",
 ] as const;
 
-const stats = [
-  { value: "12K", label: "Students" },
-  { value: "70+", label: "Courses" },
-  { value: "16", label: "Creators" },
-] as const;
+export default function FeatureSection({
+  stats,
+  showcaseCourse,
+}: {
+  stats: PlatformStats;
+  showcaseCourse: CourseCardDTO | null;
+}) {
+  const metricCards = [
+    { value: String(stats.courses), label: "Courses" },
+    { value: String(stats.lessons), label: "Lessons" },
+    { value: String(stats.learners), label: "Students" },
+    { value: String(stats.creators), label: "Creators" },
+  ];
 
-export default function FeatureSection() {
   return (
     <section className="relative overflow-hidden bg-[#FAFAFA]">
       {/* Ambient gradient blobs (desktop) */}
@@ -43,7 +52,7 @@ export default function FeatureSection() {
               need.
             </p>
             <div className="flex flex-wrap items-end gap-10 lg:gap-14">
-              {stats.map((stat) => (
+              {metricCards.slice(0, 3).map((stat) => (
                 <div key={stat.label} className="flex flex-col">
                   <span className="font-poppins text-[36px] leading-[1.22] font-medium tracking-[-0.01em] text-persian">
                     {stat.value}
@@ -58,17 +67,15 @@ export default function FeatureSection() {
 
           {/* Showcase */}
           <div className="relative h-[552px] w-full max-w-[621px]">
-            <div className="absolute left-0 top-0 hidden lg:block">
-              <CourseCard
-                course={{
-                  title: "Learn Figma from Basic",
-                  by: "by purepearl studio",
-                  image: "/assets/courses/course-art-1.png",
-                }}
-                avatarStart={0}
-                starClass="text-electric"
-              />
-            </div>
+            {showcaseCourse ? (
+              <div className="absolute left-0 top-0 hidden lg:block">
+                <CourseCard
+                  course={toCourseCard(showcaseCourse)}
+                  avatarStart={0}
+                  starClass="text-electric"
+                />
+              </div>
+            ) : null}
             <Image
               src="/assets/feature-image-1.png"
               alt="Creator holding a laptop"
@@ -76,17 +83,17 @@ export default function FeatureSection() {
               height={881}
               className="img-drop absolute left-0 top-3 z-[1] w-full max-w-[577px]"
             />
-            {/* Learning Progress glass card */}
+            {/* Average rating glass card */}
             <div className="absolute right-0 top-[213px] z-[2] w-[232px] rounded-2xl bg-white/95 p-4 backdrop-blur-[10px] lg:right-auto lg:left-[345px]">
               <p className="text-[14px] leading-[1.2] font-medium text-sg-950">
-                Learning Progress
+                Average Course Rating
               </p>
               <p className="mt-2 font-poppins text-[48px] leading-[1.2] font-semibold tracking-[-0.01em] text-sg-950">
-                55%
+                {stats.avgRating > 0 ? stats.avgRating.toFixed(1) : "New"}
               </p>
-              <div className="mt-2 h-2 w-[200px] rounded-full bg-[#F6F6F6]">
-                <div className="h-2 w-[112px] rounded-full bg-electric" />
-              </div>
+              <p className="mt-1 text-[12px] leading-[1.6] text-sg-400">
+                From verified learner reviews
+              </p>
             </div>
             <Image
               aria-hidden
@@ -102,38 +109,37 @@ export default function FeatureSection() {
         {/* Row 2 — dashboard showcase left, copy right */}
         <div className="mt-[72px] flex flex-col items-center gap-16 lg:flex-row lg:items-center lg:gap-[79px]">
           <div className="relative order-2 h-[596px] w-full max-w-[541px] lg:order-1">
-            {/* Total Revenue card */}
+            {/* Courses card */}
             <div className="absolute left-0 top-[44px] z-[2] w-[232px] rounded-2xl bg-persian p-4 backdrop-blur-[10px]">
               <p className="text-[16px] leading-[1.2] font-medium text-sg-50">
-                Total Revenue
+                Published Courses
               </p>
               <p className="mt-0.5 text-[10px] leading-[1.2] text-sg-50">
-                July 1-28
+                Live in the library
               </p>
               <div className="mt-1.5 flex w-[200px] items-center justify-between">
                 <span className="font-poppins text-[24px] leading-[1.33] font-semibold tracking-[-0.01em] text-sg-50">
-                  $120.29
+                  {stats.courses}
                 </span>
-                <span className="flex h-6 w-[38px] items-center justify-center rounded-[24px] bg-electric-500 text-[10px] leading-[1.2] font-medium text-sg-950">
-                  +12$
+                <span className="flex h-6 items-center justify-center rounded-[24px] bg-electric-500 px-2 text-[10px] leading-[1.2] font-medium text-sg-950">
+                  {stats.lessons} lessons
                 </span>
-              </div>
-              <div className="mt-2 h-2 w-[200px] rounded-full bg-white">
-                <div className="h-2 w-[112px] rounded-full bg-electric" />
               </div>
             </div>
 
-            {/* Year to Date card */}
+            {/* Learners card */}
             <div className="absolute left-0 top-[194px] z-[2] w-[134px] rounded-2xl bg-persian p-4 backdrop-blur-[10px]">
               <p className="text-[16px] leading-[1.2] font-medium text-sg-50">
-                Year to Date
+                Learners
               </p>
-              <p className="mt-0.5 text-[10px] leading-[1.2] text-sg-50">2023</p>
+              <p className="mt-0.5 text-[10px] leading-[1.2] text-sg-50">
+                All time
+              </p>
               <p className="mt-1.5 font-poppins text-[24px] leading-[1.33] font-semibold tracking-[-0.01em] text-sg-50">
-                $1,200.38
+                {stats.learners}
               </p>
-              <span className="mt-2 flex h-6 w-[38px] items-center justify-center rounded-[24px] bg-electric-500 text-[10px] leading-[1.2] font-medium text-sg-950">
-                +12$
+              <span className="mt-2 flex h-6 w-fit items-center justify-center rounded-[24px] bg-electric-500 px-2 text-[10px] leading-[1.2] font-medium text-sg-950">
+                {stats.creators} creators
               </span>
             </div>
 
@@ -159,16 +165,12 @@ export default function FeatureSection() {
                   className="h-4 w-4"
                 />
                 <p className="text-[10px] leading-[1.5] font-bold text-sg-950">
-                  4.5 (240)
+                  {stats.avgRating > 0 ? `${stats.avgRating.toFixed(1)} average` : "New platform"}
                 </p>
               </div>
-              <AvatarStack
-                start={2}
-                size={43}
-                overlap={16}
-                label="2K+"
-                className="mt-2"
-              />
+              <p className="mt-1 text-[12px] text-sg-400">
+                {stats.learners} enrolled learners
+              </p>
             </div>
 
             <Image
@@ -199,6 +201,12 @@ export default function FeatureSection() {
                 </li>
               ))}
             </ul>
+            <Link
+              href="/become-a-creator"
+              className="flex h-[46px] w-fit items-center justify-center rounded-[24px] bg-electric px-6 text-[16px] font-medium text-sg-950 transition-transform hover:scale-[1.03]"
+            >
+              Start creating
+            </Link>
           </div>
         </div>
       </div>

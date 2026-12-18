@@ -19,8 +19,7 @@ export default function Partners() {
               alt=""
               width={170}
               height={42}
-              style={{ width: "auto", height: 41 }}
-              className="max-w-[170px]"
+              className="h-[41px] w-auto max-w-[170px]"
             />
           </div>
         ))}

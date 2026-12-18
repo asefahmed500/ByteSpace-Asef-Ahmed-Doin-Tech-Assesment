@@ -1,17 +1,33 @@
 import Image from "next/image";
+import Link from "next/link";
 
-const categories = [
-  { label: "Design", icon: "/assets/icon-design.svg" },
-  { label: "Development", icon: "/assets/icon-development.svg" },
-  { label: "IT & Software", icon: "/assets/icon-it.svg" },
-  { label: "Business", icon: "/assets/icon-business.svg" },
-  { label: "Marketing", icon: "/assets/icon-marketing.svg" },
-  { label: "Photography", icon: "/assets/icon-photography.svg" },
-] as const;
+const ICONS: Record<string, string> = {
+  Design: "/assets/icon-design.svg",
+  Development: "/assets/icon-development.svg",
+  "IT & Software": "/assets/icon-it.svg",
+  Business: "/assets/icon-business.svg",
+  Marketing: "/assets/icon-marketing.svg",
+  Photography: "/assets/icon-photography.svg",
+};
 
-export default function CategoriesSection() {
+function FallbackIcon() {
   return (
-    <section className="bg-white">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="3" y="3" width="8" height="8" rx="2" stroke="#242528" strokeWidth="1.8" />
+      <rect x="13" y="3" width="8" height="8" rx="2" stroke="#242528" strokeWidth="1.8" />
+      <rect x="3" y="13" width="8" height="8" rx="2" stroke="#242528" strokeWidth="1.8" />
+      <rect x="13" y="13" width="8" height="8" rx="2" stroke="#242528" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+export default function CategoriesSection({
+  categories,
+}: {
+  categories: { category: string; count: number }[];
+}) {
+  return (
+    <section className="bg-white" id="categories">
       {/* Heading */}
       <div className="mx-auto flex w-full max-w-[917px] flex-col items-center gap-4 px-6 text-center">
         <h2 className="font-poppins text-[clamp(26px,3.4vw,36px)] leading-[1.2] font-semibold tracking-[-0.01em] text-vulcan">
@@ -26,28 +42,37 @@ export default function CategoriesSection() {
       </div>
 
       {/* Category cards */}
-      <div className="mx-auto mt-[68px] grid w-full max-w-[1202px] grid-cols-2 gap-10 px-6 pb-[120px] sm:grid-cols-3 lg:grid-cols-6">
-        {categories.map((category) => (
-          <button
-            key={category.label}
-            type="button"
-            className="flex h-[167px] w-full max-w-[167px] flex-col items-center justify-center gap-3 rounded-[24px] border border-sg-200 bg-white transition-colors hover:border-sg-300"
-          >
-            <span className="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-electric">
-              <Image
-                src={category.icon}
-                alt=""
-                width={36}
-                height={36}
-                className="h-9 w-9 object-contain"
-              />
-            </span>
-            <span className="text-center text-[18px] leading-[1.2] font-medium text-sg-950 lg:text-[20px]">
-              {category.label}
-            </span>
-          </button>
-        ))}
-      </div>
+      {categories.length > 0 ? (
+        <div className="mx-auto mt-[68px] grid w-full max-w-[1202px] grid-cols-2 gap-10 px-6 pb-[120px] sm:grid-cols-3 lg:grid-cols-6">
+          {categories.slice(0, 6).map(({ category, count }) => (
+            <Link
+              key={category}
+              href={`/courses?category=${encodeURIComponent(category)}`}
+              className="flex h-[167px] w-full max-w-[167px] flex-col items-center justify-center gap-3 rounded-[24px] border border-sg-200 bg-white transition-colors hover:border-sg-300"
+            >
+              <span className="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-electric">
+                {ICONS[category] ? (
+                  <Image
+                    src={ICONS[category]}
+                    alt=""
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 object-contain"
+                  />
+                ) : (
+                  <FallbackIcon />
+                )}
+              </span>
+              <span className="text-center text-[18px] leading-[1.2] font-medium text-sg-950 lg:text-[20px]">
+                {category}
+              </span>
+              <span className="text-[12px] text-sg-400">
+                {count} {count === 1 ? "course" : "courses"}
+              </span>
+            </Link>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Header from "@/components/Header";
 import CourseCard, { type Course } from "@/components/CourseCard";
 import AvatarStack from "@/components/AvatarStack";
+import { RegisterForm } from "@/components/auth/RegisterForm";
 import { RatingStarIcon } from "@/components/icons";
+import { getSessionUser } from "@/lib/auth/session";
+import { safeNextPath } from "@/lib/utils/redirect";
 
 export const metadata: Metadata = {
   title: "Create an Account — ByteSpace",
@@ -24,7 +28,15 @@ const cardB: Course = {
   href: "/courses/build-digital-asset",
 };
 
-export default function RegisterPage() {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next } = await searchParams;
+  const user = await getSessionUser();
+  if (user) redirect(safeNextPath(next));
+
   return (
     <main className="relative min-h-screen bg-persian lg:min-h-[1024px]">
       {/* Blueprint grid */}
@@ -52,10 +64,10 @@ export default function RegisterPage() {
 
         {/* Overlapping course cards */}
         <div className="absolute left-[233px] top-[305px] z-[2]">
-          <CourseCard course={cardA} avatarStart={2} />
+          <CourseCard course={cardA} avatarStart={2} eager />
         </div>
         <div className="absolute left-[122px] top-[394px] z-[3]">
-          <CourseCard course={cardB} avatarStart={1} />
+          <CourseCard course={cardB} avatarStart={1} eager />
         </div>
 
         {/* Happy Students card (lime) */}
@@ -76,7 +88,7 @@ export default function RegisterPage() {
       {/* Register card */}
       <div className="relative z-[5] mx-auto w-full max-w-[579px] px-6 pt-[120px] pb-16 lg:absolute lg:left-[741px] lg:top-[120px] lg:m-0 lg:w-[579px] lg:px-0 lg:pb-0">
         <div className="rounded-[24px] bg-white">
-          <div className="mx-auto flex w-full max-w-[453px] flex-col justify-between gap-10 px-6 py-[61px] lg:h-[784px] lg:gap-[122px] lg:px-0">
+          <div className="mx-auto flex w-full max-w-[453px] flex-col justify-between gap-10 px-6 py-[61px] lg:min-h-[720px] lg:gap-16 lg:px-0">
             {/* Top: heading + form */}
             <div className="flex flex-col gap-10">
               <div className="flex flex-col">
@@ -91,47 +103,7 @@ export default function RegisterPage() {
                 </h1>
               </div>
 
-              <form action="#" className="flex flex-col gap-6">
-                <label className="flex flex-col gap-2">
-                  <span className="text-[14px] leading-[1.2] font-medium text-sg-950">
-                    Full Name
-                  </span>
-                  <input
-                    type="text"
-                    placeholder="Jamie Davis"
-                    className="h-[52px] w-full rounded-xl border border-sg-100 bg-white px-6 text-[16px] leading-[1.6] text-sg-950 outline-none placeholder:text-sg-400 focus:border-sg-300 sm:text-[18px]"
-                  />
-                </label>
-
-                <label className="flex flex-col gap-2">
-                  <span className="text-[14px] leading-[1.2] font-medium text-sg-950">
-                    Email
-                  </span>
-                  <input
-                    type="email"
-                    placeholder="designer@example.com"
-                    className="h-[52px] w-full rounded-xl border border-sg-100 bg-white px-6 text-[16px] leading-[1.6] text-sg-950 outline-none placeholder:text-sg-400 focus:border-sg-300 sm:text-[18px]"
-                  />
-                </label>
-
-                <label className="flex flex-col gap-2">
-                  <span className="text-[14px] leading-[1.2] font-medium text-sg-950">
-                    Password
-                  </span>
-                  <input
-                    type="password"
-                    placeholder="********"
-                    className="h-[52px] w-full rounded-xl border border-sg-100 bg-white px-6 text-[16px] leading-[1.6] text-sg-950 outline-none placeholder:text-sg-400 focus:border-sg-300 sm:text-[18px]"
-                  />
-                </label>
-
-                <button
-                  type="submit"
-                  className="h-[46px] w-[123px] rounded-[24px] bg-electric text-[16px] leading-[1.2] font-medium text-sg-950 transition-transform hover:scale-[1.03] active:scale-[0.98] sm:text-[18px]"
-                >
-                  Continue
-                </button>
-              </form>
+              <RegisterForm next={next} />
             </div>
 
             {/* Bottom: login link */}

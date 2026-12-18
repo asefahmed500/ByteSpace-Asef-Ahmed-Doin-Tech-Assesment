@@ -7,18 +7,27 @@ import FeatureSection from "@/components/FeatureSection";
 import CtaSection from "@/components/CtaSection";
 import Testimonials from "@/components/Testimonials";
 import Footer from "@/components/Footer";
+import { getCategoriesWithCounts, getFeaturedCourses, getPlatformStats } from "@/lib/services/courses";
+import { getTopTestimonials } from "@/lib/services/reviews";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [featured, categories, stats, testimonials] = await Promise.all([
+    getFeaturedCourses(6),
+    getCategoriesWithCounts(),
+    getPlatformStats(),
+    getTopTestimonials(3),
+  ]);
+
   return (
     <main className="relative bg-white">
       <Header />
-      <Hero />
+      <Hero stats={stats} />
       <Partners />
-      <CoursesSection />
-      <CategoriesSection />
-      <FeatureSection />
-      <CtaSection />
-      <Testimonials />
+      <CoursesSection courses={featured} categories={categories} />
+      <CategoriesSection categories={categories} />
+      <FeatureSection stats={stats} showcaseCourse={featured[0] ?? null} />
+      <CtaSection stats={stats} />
+      <Testimonials testimonials={testimonials} />
       <Footer />
     </main>
   );

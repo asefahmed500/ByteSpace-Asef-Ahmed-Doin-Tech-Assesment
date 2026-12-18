@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Header from "@/components/Header";
 import CourseCard, { type Course } from "@/components/CourseCard";
 import AvatarStack from "@/components/AvatarStack";
+import { LoginForm } from "@/components/auth/LoginForm";
 import { RatingStarIcon } from "@/components/icons";
+import { getSessionUser } from "@/lib/auth/session";
+import { safeNextPath } from "@/lib/utils/redirect";
 
 export const metadata: Metadata = {
   title: "Sign In — ByteSpace",
@@ -24,31 +28,15 @@ const cardB: Course = {
   href: "/courses/build-digital-asset",
 };
 
-/** Google "G" glyph (black, per the Figma vectors). */
-function GoogleIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M21.35 11.1H12v2.96h5.34c-.23 1.4-1.71 4.1-5.34 4.1-3.21 0-5.83-2.66-5.83-5.93S8.79 6.3 12 6.3c1.83 0 3.05.78 3.75 1.45l2.56-2.46C16.81 3.86 14.62 3 12 3 7 3 3 7 3 12s4 9 9 9c5.2 0 8.65-3.65 8.65-8.8 0-.59-.06-1.03-.15-1.46z"
-        fill="#000"
-      />
-    </svg>
-  );
-}
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next } = await searchParams;
+  const user = await getSessionUser();
+  if (user) redirect(safeNextPath(next));
 
-/** Apple glyph (black, per the Figma vectors). */
-function AppleIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M16.7 12.6c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.3-.1-2.5.7-3.1.7-.6 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1-.04 1.4-.65 2.6-.65 1.2 0 1.5.65 2.6.63 1.1-.02 1.8-1 2.4-2 .5-.9.9-1.9 1-2.1-.02-.01-2-.8-2.1-3.38zM14.8 6.2c.55-.7.93-1.6.8-2.6-.8.04-1.8.55-2.4 1.24-.5.6-1 1.6-.85 2.5.9.07 1.85-.46 2.4-1.15z"
-        fill="#000"
-      />
-    </svg>
-  );
-}
-
-export default function LoginPage() {
   return (
     <main className="relative min-h-screen bg-persian lg:min-h-[1024px]">
       {/* Blueprint grid */}
@@ -78,10 +66,10 @@ export default function LoginPage() {
 
         {/* Overlapping course cards */}
         <div className="absolute left-[233px] top-[305px] z-[2]">
-          <CourseCard course={cardA} avatarStart={2} />
+          <CourseCard course={cardA} avatarStart={2} eager />
         </div>
         <div className="absolute left-[122px] top-[394px] z-[3]">
-          <CourseCard course={cardB} avatarStart={1} />
+          <CourseCard course={cardB} avatarStart={1} eager />
         </div>
 
         {/* Happy Students card (lime) */}
@@ -102,7 +90,7 @@ export default function LoginPage() {
       {/* Register / sign-in card */}
       <div className="relative z-[5] mx-auto w-full max-w-[579px] px-6 pt-[120px] pb-16 lg:absolute lg:left-[741px] lg:top-[120px] lg:m-0 lg:w-[579px] lg:px-0 lg:pb-0">
         <div className="rounded-[24px] bg-white">
-          <div className="mx-auto flex w-full max-w-[453px] flex-col justify-between px-6 py-[61px] lg:h-[784px] lg:gap-[122px] lg:px-0">
+          <div className="mx-auto flex w-full max-w-[453px] flex-col justify-between px-6 py-[61px] lg:min-h-[560px] lg:gap-16 lg:px-0">
             {/* Top: heading + form */}
             <div className="flex flex-col gap-10">
               <div className="flex flex-col gap-10">
@@ -118,67 +106,15 @@ export default function LoginPage() {
                   </h1>
                 </div>
 
-                <form action="#" className="flex flex-col gap-6">
-                  <label className="flex flex-col gap-2">
-                    <span className="text-[14px] leading-[1.2] font-medium text-sg-950">
-                      Email
-                    </span>
-                    <input
-                      type="email"
-                      placeholder="designer@example.com"
-                      className="h-[52px] w-full rounded-xl border border-sg-100 bg-white px-6 text-[16px] leading-[1.6] text-sg-950 outline-none placeholder:text-sg-400 focus:border-sg-300 sm:text-[18px]"
-                    />
-                  </label>
-
-                  <label className="flex flex-col gap-2">
-                    <span className="text-[14px] leading-[1.2] font-medium text-sg-950">
-                      Password
-                    </span>
-                    <input
-                      type="password"
-                      placeholder="********"
-                      className="h-[52px] w-full rounded-xl border border-sg-100 bg-white px-6 text-[16px] leading-[1.6] text-sg-950 outline-none placeholder:text-sg-400 focus:border-sg-300 sm:text-[18px]"
-                    />
-                  </label>
-
-                  <button
-                    type="submit"
-                    className="h-[46px] w-[104px] rounded-[24px] bg-electric text-[16px] leading-[1.2] font-medium text-sg-950 transition-transform hover:scale-[1.03] active:scale-[0.98] sm:text-[18px]"
-                  >
-                    Sign In
-                  </button>
-                </form>
+                <LoginForm next={next} />
               </div>
             </div>
 
-            {/* Bottom: divider + social + new user */}
-            <div className="mt-10 flex flex-col items-center gap-10 lg:mt-0">
-              <div className="flex w-full items-center gap-[11px]">
-                <span className="h-px flex-1 border-t border-[#D1D1D1]" />
-                <span className="text-[18px] leading-[1.6] text-[#888]">or</span>
-                <span className="h-px flex-1 border-t border-[#D1D1D1]" />
-              </div>
-
-              <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  aria-label="Continue with Google"
-                  className="flex size-[72px] items-center justify-center rounded-[24px] border border-[#D1D1D1] transition-colors hover:bg-sg-50"
-                >
-                  <GoogleIcon />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Continue with Apple"
-                  className="flex size-[72px] items-center justify-center rounded-[24px] border border-[#D1D1D1] transition-colors hover:bg-sg-50"
-                >
-                  <AppleIcon />
-                </button>
-              </div>
-
+            {/* Bottom: new user */}
+            <div className="mt-10 flex flex-col items-center gap-6 lg:mt-0">
               <p className="flex flex-wrap items-center justify-center gap-1 text-[16px] leading-[1.6]">
                 <span className="text-[#888]">New user?</span>
-                <Link href="/register" className="text-persian">
+                <Link href="/register" className="text-persian hover:underline">
                   Create an account
                 </Link>
               </p>

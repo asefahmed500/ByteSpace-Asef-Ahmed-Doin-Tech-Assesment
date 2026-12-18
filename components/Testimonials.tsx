@@ -1,30 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
+import { StarRating } from "./courses/StarRating";
+import type { TestimonialDTO } from "@/lib/services/reviews";
 
-const testimonials = [
-  {
-    name: "Sarah M.",
-    role: "Enthusiastic Learner",
-    avatar: "/assets/avatars/avatar-1.png",
-    quote:
-      "ByteSpace has transformed my approach to learning. The diverse range of courses and the quality of content provided by creators have exceeded my expectations. The platform truly fosters a sense of community and lifelong learning.",
-  },
-  {
-    name: "James L.",
-    role: "Lifelong Learner",
-    avatar: "/assets/avatars/avatar-2.png",
-    quote:
-      "I've tried several online learning platforms, and ByteSpace stands out for its vibrant community and the variety of courses available. The easy navigation and engaging content make it a go-to platform for continuous skill development.",
-  },
-  {
-    name: "Alex B.",
-    role: "Inspired Creator",
-    avatar: "/assets/avatars/avatar-3.png",
-    quote:
-      "As a creator, ByteSpace has been a game-changer for me. The Course Editor is user-friendly, and the support from the community is incredible. It's fulfilling to see my courses making a positive impact on learners globally.",
-  },
-] as const;
-
-export default function Testimonials() {
+export default function Testimonials({ testimonials }: { testimonials: TestimonialDTO[] }) {
   return (
     <section className="relative overflow-hidden bg-[#FAFAFA]">
       {/* Ambient gradient blobs (desktop) */}
@@ -44,39 +23,50 @@ export default function Testimonials() {
             At ByteSpace, our vibrant community of learners and creators is at
             the heart of what we do. Hear directly from those who have
             experienced the transformative journey of learning and creating on
-            our platform. Explore testimonials that reflect the diverse
-            perspectives of enthusiastic learners and accomplished creators.
+            our platform.
           </p>
         </div>
 
         {/* Cards */}
-        <div className="mt-[72px] grid grid-cols-1 gap-[41px] md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((t) => (
-            <figure
-              key={t.name}
-              className="mx-auto flex w-full max-w-[374px] flex-col gap-6 rounded-[24px] bg-white p-6"
-            >
-              <Image
-                src={t.avatar}
-                alt={`Portrait of ${t.name}`}
-                width={80}
-                height={80}
-                className="size-20 rounded-full object-cover"
-              />
-              <div>
-                <figcaption className="font-poppins text-[20px] leading-[1.2] font-semibold tracking-[-0.01em] text-black">
-                  {t.name}
-                </figcaption>
-                <p className="mt-1 text-[16px] leading-[1.6] text-persian sm:text-[18px]">
-                  {t.role}
-                </p>
-              </div>
-              <blockquote className="text-[16px] leading-[1.6] text-ink sm:text-[18px]">
-                &ldquo;{t.quote}&rdquo;
-              </blockquote>
-            </figure>
-          ))}
-        </div>
+        {testimonials.length > 0 ? (
+          <div className="mt-[72px] grid grid-cols-1 gap-[41px] md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((t, index) => (
+              <figure
+                key={`${t.name}-${index}`}
+                className="mx-auto flex w-full max-w-[374px] flex-col gap-6 rounded-[24px] bg-white p-6"
+              >
+                <Image
+                  src={t.avatar}
+                  alt={`Portrait of ${t.name}`}
+                  width={80}
+                  height={80}
+                  className="size-20 rounded-full object-cover"
+                />
+                <div>
+                  <figcaption className="font-poppins text-[20px] leading-[1.2] font-semibold tracking-[-0.01em] text-black">
+                    {t.name}
+                  </figcaption>
+                  <p className="mt-1 text-[16px] leading-[1.6] text-persian sm:text-[18px]">
+                    {t.role}
+                  </p>
+                  <StarRating rating={t.rating} size="sm" className="mt-2" />
+                </div>
+                <blockquote className="text-[16px] leading-[1.6] text-ink sm:text-[18px]">
+                  &ldquo;{t.quote}&rdquo;
+                </blockquote>
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-12 text-[16px] leading-[1.6] text-sg-700">
+            Reviews from our community will appear here as learners complete
+            courses.{" "}
+            <Link href="/courses" className="font-medium text-persian hover:underline">
+              Explore the courses
+            </Link>
+            .
+          </p>
+        )}
       </div>
     </section>
   );

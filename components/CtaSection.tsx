@@ -1,6 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
+import type { PlatformStats } from "@/lib/services/courses";
 
-export default function CtaSection() {
+export default function CtaSection({ stats }: { stats: PlatformStats }) {
   return (
     <section className="relative overflow-hidden bg-persian">
       {/* Blueprint grid */}
@@ -23,18 +25,18 @@ export default function CtaSection() {
           Unlock Your Potential as a Creator with ByteSpace
         </h2>
         <p className="text-center text-[16px] leading-[1.6] text-sg-50 sm:text-[18px]">
-          Experience the collaboration of numerous creators and an expanding
-          selection of courses. Register now and become a part of a community
-          comprising over 10,000 local and international creators. Utilize our
-          Course Editor, and showcase your expertise by publishing your finest
-          course on the ByteSpace Course Library.
+          Join {stats.creators > 0 ? `${stats.creators} ` : ""}creators sharing{" "}
+          {stats.courses > 0 ? `${stats.courses} courses` : "their knowledge"} with{" "}
+          {stats.learners > 0 ? `${stats.learners} learners` : "our community"}. Register now
+          and become part of the ByteSpace community. Use our Course Editor to
+          publish your finest course in the ByteSpace Course Library.
         </p>
-        <a
-          href="#"
+        <Link
+          href="/become-a-creator"
           className="flex h-[46px] w-[172px] items-center justify-center rounded-[24px] bg-electric text-[16px] leading-[1.2] font-medium text-sg-950 transition-transform hover:scale-[1.03] active:scale-[0.98] sm:text-[18px]"
         >
           Join as Creator
-        </a>
+        </Link>
       </div>
     </section>
   );

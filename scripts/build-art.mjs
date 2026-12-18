@@ -10,7 +10,6 @@
 import sharp from "sharp";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import fs from "node:fs/promises";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const raw = path.join(root, "tmp_assets", "hero");

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const poppins = Poppins({
   weight: ["500", "600"],
@@ -27,19 +28,29 @@ const clashDisplay = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "ByteSpace — Get Access to Hundreds Courses Available",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  title: {
+    default: "ByteSpace — Get Access to Hundreds Courses Available",
+    template: "%s",
+  },
   description:
     "Unlock your creativity, gain valuable knowledge, and grow your business with our wide range of courses.",
+  openGraph: {
+    title: "ByteSpace — Online Course Platform",
+    description:
+      "Learn new skills from real creators and track your progress. Built for learners and creators.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${satoshi.variable} ${clashDisplay.variable} h-full antialiased`}
+      className={`${poppins.variable} ${satoshi.variable} ${clashDisplay.variable} h-full font-sans antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-sg-950 font-satoshi overflow-x-hidden">
-        {children}
+        <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>
   );
