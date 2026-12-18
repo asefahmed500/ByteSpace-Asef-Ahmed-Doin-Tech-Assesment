@@ -4,6 +4,11 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+// The app is personalized on every request (session-aware header), so all
+// pages render dynamically. This also keeps `next build` from executing
+// database queries when no database is configured (e.g. CI or Vercel builds).
+export const dynamic = "force-dynamic";
+
 const poppins = Poppins({
   weight: ["500", "600"],
   subsets: ["latin"],
